@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ThreatLens | Enterprise Phishing Detection</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body{
+    font-family:Segoe UI,sans-serif;
+    overflow-x:hidden;
+}
+
+/* BACKGROUND MODES */
+.normal-bg{
+    background:#020817;
+}
+.alert-bg{
+    background:#220000;
+}
+
+/* GRID */
+.grid-bg{
+    position:absolute;
+    inset:0;
+    background:
+      linear-gradient(rgba(0,180,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,255,.06) 1px, transparent 1px);
+    background-size:50px 50px;
+    animation:gridMove 10s linear infinite;
+}
+.red-grid{
+    background:
+      linear-gradient(rgba(255,0,0,.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,0,0,.08) 1px, transparent 1px);
+    background-size:50px 50px;
+}
+@keyframes gridMove{
+    from{transform:translateY(0);}
+    to{transform:translateY(50px);}
+}
+
+/* Animated Lines */
+.line{
+    position:absolute;
+    height:2px;
+    opacity:.8;
+    animation:flow 3s linear infinite;
+}
+.blue-line{
+    background:linear-gradient(90deg, transparent, #00d9ff, transparent);
+}
+.red-line{
+    background:linear-gradient(90deg, transparent, red, transparent);
+}
+@keyframes flow{
+    from{transform:translateX(-200px);}
+    to{transform:translateX(100vw);}
+}
+
+/* Main Card */
+.main-panel{
+    background:rgba(8,20,40,.75);
+    border:1px solid rgba(0,217,255,.18);
+    backdrop-filter:blur(16px);
+}
+.red-panel{
+    border:1px solid rgba(255,0,0,.4);
+    box-shadow:0 0 30px rgba(255,0,0,.2);
+}
+
+/* Scan Animation */
+.scan-bar{
+    animation:scanMove 2s linear infinite;
+}
+@keyframes scanMove{
+    0%{top:0%;}
+    100%{top:100%;}
+}
+
+/* Fade */
+.fade-up{
+    animation:fadeUp 1s ease forwards;
+}
+@keyframes fadeUp{
+    from{opacity:0;transform:translateY(30px);}
+    to{opacity:1;transform:translateY(0);}
+}
+
+/* Navbar */
+.nav-blur{
+    backdrop-filter: blur(14px);
+    background: rgba(2,8,23,.7);
+}
+
+/* Footer */
+.footer{
+    background: rgba(0,0,0,.25);
+    backdrop-filter: blur(10px);
+}
+</style>
+</head>
+
+<body class="min-h-screen relative text-white {% if is_phishing %}alert-bg{% else %}normal-bg{% endif %}">
+
+<!-- Grid -->
+<div class="grid-bg {% if is_phishing %}red-grid{% endif %}"></div>
+
+<!-- Lines -->
+<div class="line {% if is_phishing %}red-line{% else %}blue-line{% endif %} top-[20%] w-72"></div>
+<div class="line {% if is_phishing %}red-line{% else %}blue-line{% endif %} top-[40%] w-96" style="animation-delay:1s;"></div>
+<div class="line {% if is_phishing %}red-line{% else %}blue-line{% endif %} top-[65%] w-80" style="animation-delay:2s;"></div>
+
+<!-- NAVBAR -->
+<nav class="nav-blur fixed top-0 left-0 w-full z-50 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        <h1 class="text-2xl font-bold {% if is_phishing %}text-red-400{% else %}text-cyan-300{% endif %}">
+            THREATLENS
+        </h1>
+
+        <div class="hidden md:flex space-x-8 text-slate-300 font-medium">
+            <a href="#home" class="hover:text-cyan-300 transition">Home</a>
+            <a href="#scanner" class="hover:text-cyan-300 transition">Scanner</a>
+            <a href="#contact" class="hover:text-cyan-300 transition">Contact</a>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN -->
+<div id="home" class="relative z-10 min-h-screen flex items-center justify-center px-6 pt-24">
+
+<div class="w-full max-w-7xl grid lg:grid-cols-2 gap-10 items-center">
+
+    <!-- Left -->
+    <div class="fade-up">
+        <h1 class="text-6xl font-bold leading-tight mb-6 {% if is_phishing %}text-red-400{% else %}text-cyan-300{% endif %}">
+            Secure Your Digital World
+        </h1>
+
+        <p class="text-slate-300 text-xl leading-relaxed mb-8">
+            AI-powered phishing detection with SSL certificate intelligence and real-time URL analysis.
+        </p>
+
+        <div class="space-y-4 text-slate-400 text-lg">
+            <div>✔ Real-Time URL Scanning</div>
+            <div>✔ Machine Learning Detection</div>
+            <div>✔ SSL Certificate Checker</div>
+            <div>✔ Dynamic Threat Alert Mode</div>
+        </div>
+    </div>
+
+    <!-- Scanner -->
+    <div id="scanner" class="main-panel rounded-3xl p-10 relative overflow-hidden fade-up {% if is_phishing %}red-panel{% endif %}">
+
+        <div class="absolute inset-0 opacity-10">
+            <div class="scan-bar absolute left-0 right-0 h-1 {% if is_phishing %}bg-red-500{% else %}bg-cyan-400{% endif %}"></div>
+        </div>
+
+        <div class="relative z-10">
+            <div class="mb-8 text-center">
+                <h2 class="text-3xl font-bold {% if is_phishing %}text-red-400{% else %}text-cyan-300{% endif %}">
+                    Threat Scan Console
+                </h2>
+            </div>
+
+            <!-- URL Scan Form -->
+            <form method="POST" action="/" class="space-y-6">
+                <input
+                    type="text"
+                    name="url"
+                    required
+                    placeholder="Enter suspicious URL..."
+                    class="w-full px-6 py-5 rounded-2xl bg-slate-900 border border-slate-700 text-white text-lg outline-none"
+                >
+
+                <button
+                    type="submit"
+                    class="w-full py-5 rounded-2xl font-bold text-lg transition duration-300
+                    {% if is_phishing %}
+                    bg-red-500 hover:bg-red-400 text-white
+                    {% else %}
+                    bg-cyan-500 hover:bg-cyan-400 text-black
+                    {% endif %}">
+                    Scan URL
+                </button>
+            </form>
+
+            {% if predict %}
+            <div class="mt-8 rounded-2xl border border-slate-700 bg-slate-900/70 p-6 text-center">
+                <p class="text-2xl font-bold {% if is_phishing %}text-red-400{% else %}text-cyan-300{% endif %}">
+                    {{ predict }}
+                </p>
+            </div>
+            {% endif %}
+
+            {% if ssl_info %}
+            <div class="mt-6 rounded-2xl border border-slate-700 bg-slate-900/70 p-6">
+                <h3 class="text-xl font-bold mb-4 {% if is_phishing %}text-red-300{% else %}text-cyan-300{% endif %}">
+                    SSL Certificate Details
+                </h3>
+
+                <div class="space-y-2 text-slate-300">
+                    <p><strong>Status:</strong> {{ ssl_info.status }}</p>
+                    <p><strong>Issued To:</strong> {{ ssl_info.issued_to }}</p>
+                    <p><strong>Issued By:</strong> {{ ssl_info.issued_by }}</p>
+                    <p><strong>Expiry Date:</strong> {{ ssl_info.expiry_date }}</p>
+                    <p><strong>Days Left:</strong> {{ ssl_info.days_left }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- CONTACT SECTION -->
+<section id="contact" class="relative z-10 py-20 px-6">
+    <div class="max-w-4xl mx-auto text-center">
+
+        <h2 class="text-4xl font-bold mb-6 {% if is_phishing %}text-red-400{% else %}text-cyan-300{% endif %}">
+            Contact Us
+        </h2>
+
+        <p class="text-slate-400 mb-10 text-lg">
+            Have questions or need enterprise cybersecurity support? Reach out to us.
+        </p>
+
+        <!-- SUCCESS MESSAGE -->
+        {% if contact_success %}
+        <div class="mb-6 p-4 rounded-2xl bg-green-500/20 border border-green-400 text-green-300 font-semibold">
+            ✅ Message sent successfully to Discord!
+        </div>
+        {% endif %}
+
+        <!-- CONTACT FORM -->
+        <form method="POST" action="/" class="grid md:grid-cols-2 gap-6">
+
+            <input type="text"
+                   name="name"
+                   required
+                   placeholder="Your Name"
+                   class="px-5 py-4 rounded-2xl bg-slate-900 border border-slate-700 outline-none text-white">
+
+            <input type="email"
+                   name="email"
+                   required
+                   placeholder="Your Email"
+                   class="px-5 py-4 rounded-2xl bg-slate-900 border border-slate-700 outline-none text-white">
+
+            <textarea
+                name="message"
+                required
+                placeholder="Your Message"
+                class="md:col-span-2 px-5 py-4 rounded-2xl bg-slate-900 border border-slate-700 outline-none h-40 resize-none text-white"></textarea>
+
+            <button type="submit"
+                class="md:col-span-2 py-4 rounded-2xl font-bold text-lg
+                {% if is_phishing %}
+                bg-red-500 hover:bg-red-400
+                {% else %}
+                bg-cyan-500 hover:bg-cyan-400 text-black
+                {% endif %}">
+                Send Message
+            </button>
+
+        </form>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer relative z-10 border-t border-slate-800 py-6 text-center text-slate-400">
+    © 2026 ThreatLens Security Systems | Enterprise Cyber Defense Platform
+</footer>
+
+</body>
+</html>
